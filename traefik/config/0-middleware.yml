@@ -1,0 +1,74 @@
+http:
+  middlewares:
+    redirect-to-https:
+      redirectScheme:
+        scheme: https
+    high-workload-load-chain:
+      chain:
+        middlewares:
+          - high-connection-limit
+          - high-rate-limit
+          - responses-compressor
+          - hsts-header
+          - remove-headers
+    default-workload-chain:
+      chain:
+        middlewares:
+          - default-connection-limit
+          - default-rate-limit
+          - responses-compressor
+          - hsts-header
+          - remove-headers
+    high-connection-limit:
+      inFlightReq:
+        amount: 1000
+    default-connection-limit:
+      inFlightReq:
+        amount: 500
+    high-rate-limit:
+      rateLimit:
+        average: 50
+        burst: 500
+    default-rate-limit:
+      rateLimit:
+        average: 50
+        burst: 150
+    responses-compressor:
+      compress:
+        encodings:
+          - br
+          - zstd
+          - gzip
+    remove-headers:
+      headers:
+        customResponseHeaders:
+          Server: ""
+          X-Powered-By: ""
+          X-AspNet-Version: ""
+          X-AspNetMvc-Version: ""
+          X-Generator: ""
+          X-Pingback: ""
+          X-Drupal-Cache: ""
+          X-Jenkins: ""
+          X-Powered-CMS: ""
+          X-Authentik-Version: ""
+    hsts-header:
+      headers:
+        customResponseHeaders:
+          Strict-Transport-Security: "max-age=31536000; includeSubDomains"
+    allow-framing:
+      headers:
+        customResponseHeaders:
+          X-Frame-Options: "ALLOW-FROM *.#######.co.th"
+          Content-Security-Policy: "frame-ancestors 'self' *.#######.co.th;"
+    api-cors:
+      headers:
+        accessControlAllowMethods: "*"
+        accessControlAllowHeaders: "*"
+        accessControlAllowOriginList: "*"
+        accessControlMaxAge: 100
+        addVaryHeader: true
+    add-x-forwarded-proto-https:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Proto: https

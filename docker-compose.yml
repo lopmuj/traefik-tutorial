@@ -1,0 +1,80 @@
+services:
+  traefik:
+    image: traefik:v3.6.10
+    container_name: traefik
+#    restart: unless-stopped
+    environment:
+      - LEGO_CA_CERTIFICATES=/certs/ca.pem
+    ports:
+      - '80:80'
+      - '443:443'
+      - '9999:999'
+    volumes:
+      - ./traefik:/etc/traefik
+      - ./log:/var/log/traefik
+      - ./step/certs/root_ca.crt:/certs/ca.pem:ro
+    healthcheck:
+      test: [ "CMD", "traefik", "healthcheck", "--ping" ]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks:
+      - traefik-boilerplate
+
+  maintenance:
+    image: wickerlabs/maintenance:latest
+#    restart: unless-stopped
+    environment:
+      TITLE: "System Maintenance"
+      TEAM_NAME: "⠀####### Team <br> 🌼🌻🌺🌹🌸🌷💐💮🏵️"
+      LINK_COLOR: "#dc8100"
+      THEME: "Light"
+      HEADLINE: |-
+        System Maintenance<br>
+        ระบบอยู่ระหว่างการบำรุงรักษา<br>
+        系统维护中
+      PORT: 80
+      RESPONSE_CODE: "503 Service Unavailable"
+      MESSAGE: |-
+        Our system is temporarily unavailable due to an "upgrade".<br>
+        We will be back shortly. Thank you for your patience.<br><br>
+        ขออภัย ระบบไม่พร้อมใช้งานชั่วคราวเนื่องจากการ "อัปเกรด"<br>
+        ขอบคุณสำหรับความเข้าใจและความอดทน<br><br>
+        由于系统 “升级”，服务暂时不可用。<br>
+        感谢您的耐心等待与理解。<br><br>
+    networks:
+      - traefik-boilerplate
+
+  cats:
+    image: mikesir87/cats:3.0
+    restart: unless-stopped
+    networks:
+      - traefik-boilerplate
+
+  whoami:
+    image: traefik/whoami:v1.11
+    hostname: golden.flower
+#    restart: unless-stopped
+    command:
+      - --port=2000
+      - --name=boilerplate
+    networks:
+      - traefik-boilerplate
+
+  step-ca:
+    image: smallstep/step-ca:0.29.0
+    container_name: step-ca
+#    restart: unless-stopped
+    environment:
+      - DOCKER_STEPCA_INIT_NAME=Traefik Boilerplate
+      - DOCKER_STEPCA_INIT_DNS_NAMES=step-ca
+      - DOCKER_STEPCA_INIT_ADDRESS=:443
+      - DOCKER_STEPCA_INIT_ACME=true
+    volumes:
+      - ./step:/home/step
+    networks:
+      - traefik-boilerplate
+
+networks:
+  traefik-boilerplate:
+    name: traefik-boilerplate

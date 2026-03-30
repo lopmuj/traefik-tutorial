@@ -1,0 +1,17 @@
+http:
+  routers:
+    maintenance-web-https:
+      entryPoints:
+        - websecure
+      rule: >-
+        Host(`maintenance.#######.co.th`)
+      priority: 120
+      service: maintenance
+      tls:
+        certResolver: smallstep
+
+  services:
+    maintenance:
+      loadBalancer:
+        servers:
+          - url: http://maintenance:80

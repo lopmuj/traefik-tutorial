@@ -1,0 +1,76 @@
+global:
+  checkNewVersion: true
+  sendAnonymousUsage: false
+
+# -- (Optional) Change Log Level and Format here...
+#     - loglevels [DEBUG, INFO, WARNING, ERROR, CRITICAL]
+#     - format [common, json, logfmt]
+log:
+  level: INFO
+  format: common
+#  filePath: /var/log/traefik/traefik.log
+
+accesslog:
+  format: common
+#  filePath: /var/log/traefik/access.log
+
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+    transport:
+      keepAliveMaxTime: 120s
+      respondingTimeouts:
+        readTimeout: 120s
+        writeTimeout: 120s
+        idleTimeout: 120s
+  9nine9:
+    address: ":999"
+  ping:
+    address: ":11111"
+  metrics:
+    address: ":8082"
+
+metrics:
+  prometheus:
+    entryPoint: metrics
+    headerLabels:
+      label: boilerplate
+
+certificatesResolvers:
+  production:
+    acme:
+      keyType: EC384
+      email: #######@email.com
+      storage: /etc/traefik/certs/production.json
+      caServer: https://acme-v02.api.letsencrypt.org/directory
+      tlsChallenge: {}
+  staging:
+    acme:
+      keyType: EC384
+      email: #######@email.com
+      storage: /etc/traefik/certs/staging.json
+      caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+      tlsChallenge: {}
+  smallstep:
+    acme:
+      keyType: EC384
+      email: #######@email.com
+      storage: /etc/traefik/certs/smallstep.json
+      caServer: https://step-ca/acme/acme/directory
+      tlsChallenge: {}
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      sniStrict: true
+
+providers:
+  file:
+    directory: /etc/traefik/
+    watch: true
+
+ping:
+  entryPoint: ping

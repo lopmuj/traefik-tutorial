@@ -1,0 +1,15 @@
+tcp:
+  routers:
+    cats:
+      entryPoints:
+        - 9nine9
+      rule: "HostSNI(`*`)"
+      service: cats
+      tls:
+        passthrough: true
+
+  services:
+    cats:
+      loadBalancer:
+        servers:
+          - address: cats:5000

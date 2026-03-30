@@ -1,0 +1,17 @@
+http:
+  routers:
+    whoami-web-https:
+      entryPoints:
+        - websecure
+      rule: >-
+        Host(`whoami.#######.co.th`)
+      priority: 120
+      service: whoami
+      tls:
+        certResolver: smallstep
+
+  services:
+    whoami:
+      loadBalancer:
+        servers:
+          - url: http://whoami:2000

@@ -1,0 +1,10 @@
+http:
+  routers:
+    default-#######-site-http:
+      entryPoints:
+        - web
+      rule: "HostRegexp(`^[A-Za-z0-9-]{1,63}(\\.[A-Za-z0-9-]{1,63})*\\.#######\\.co\\.th$`)"
+      priority: 5
+      middlewares:
+        - redirect-to-https
+      service: noop@internal
